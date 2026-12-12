@@ -306,7 +306,7 @@ export const TradingCard: React.FC<TradingCardProps> = ({
                 {craftMeta.shortBadge}
               </span>
             ) : (
-              <span className="ec-rank-mini">#{card.rank}</span>
+              <span className="ec-rank-mini">{isEasterEgg ? `★${card.rank}` : `#${card.rank}`}</span>
             )}
           </div>
         </div>
@@ -357,7 +357,9 @@ export const TradingCard: React.FC<TradingCardProps> = ({
             </span>
           )}
           <span className="ec-serial-num">
-            {gMeta.short} #{String(card.rank).padStart(3, '0')}
+            {isEasterEgg
+              ? `${gMeta.short} ★${card.rank}`
+              : `${gMeta.short} #${String(card.rank).padStart(3, '0')}`}
           </span>
         </div>
       </div>

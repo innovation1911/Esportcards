@@ -728,7 +728,7 @@ export function computePullClue(
   return {
     kind: 'game',
     badge: `${gMeta.short} 选手`,
-    title: `本包最佳：${top.card.handle}（${gMeta.short} #${top.card.rank}）`,
+    title: `本包最佳：${top.card.handle}（${gMeta.short} ${top.card.edition === 'easter' ? `★${top.card.rank}` : `#${top.card.rank}`}）`,
     detail: `${top.card.signatureHonor} · 综合评分 ${top.card.rating}`,
     filterQuery: gMeta.short,
   };

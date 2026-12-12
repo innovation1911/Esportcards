@@ -111,7 +111,7 @@ export const CardDetailModal: React.FC<CardDetailModalProps> = ({
                 {gMeta.name}
               </span>
               <span className="detail-rank-tag">
-                {gMeta.short} #{card.rank}
+                {card.edition === 'easter' ? `${gMeta.short} ★${card.rank}` : `${gMeta.short} #${card.rank}`}
               </span>
             </div>
 

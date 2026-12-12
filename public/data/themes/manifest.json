@@ -24,7 +24,7 @@
       "accentFrom": "#d97706",
       "accentTo": "#3b1d06",
       "foilHighlight": "#fde68a",
-      "poolSize": 3406,
+      "poolSize": 3415,
       "file": "pool_game_cs2.json"
     },
     {
@@ -40,7 +40,7 @@
       "accentFrom": "#b88a2e",
       "accentTo": "#1c2438",
       "foilHighlight": "#fef08a",
-      "poolSize": 3503,
+      "poolSize": 3510,
       "file": "pool_game_lol.json"
     },
     {
@@ -56,7 +56,7 @@
       "accentFrom": "#dc2626",
       "accentTo": "#3a0a0e",
       "foilHighlight": "#fca5a5",
-      "poolSize": 1283,
+      "poolSize": 1289,
       "file": "pool_game_dota2.json"
     },
     {
@@ -88,7 +88,7 @@
       "accentFrom": "#0284c7",
       "accentTo": "#0a1f3d",
       "foilHighlight": "#7dd3fc",
-      "poolSize": 1302,
+      "poolSize": 1303,
       "file": "pool_game_sc.json"
     },
     {
@@ -104,7 +104,7 @@
       "accentFrom": "#ca8a04",
       "accentTo": "#2f1d08",
       "foilHighlight": "#fde047",
-      "poolSize": 701,
+      "poolSize": 702,
       "file": "pool_game_wc3.json"
     },
     {
@@ -120,7 +120,7 @@
       "accentFrom": "#ea580c",
       "accentTo": "#331407",
       "foilHighlight": "#fdba74",
-      "poolSize": 851,
+      "poolSize": 854,
       "file": "pool_game_pubg.json"
     },
     {
@@ -152,7 +152,7 @@
       "accentFrom": "#f97316",
       "accentTo": "#2c170b",
       "foilHighlight": "#fed7aa",
-      "poolSize": 1151,
+      "poolSize": 1152,
       "file": "pool_game_ow.json"
     },
     {
@@ -235,7 +235,7 @@
       "accentTo": "#450a0a",
       "foilHighlight": "#fde047",
       "countryCode": "CN",
-      "poolSize": 1701,
+      "poolSize": 1729,
       "file": "pool_country_cn.json"
     },
     {
@@ -876,7 +876,7 @@
       "accentFrom": "#e2e8f0",
       "accentTo": "#363843",
       "foilHighlight": "#fef08a",
-      "poolSize": 59,
+      "poolSize": 64,
       "file": "pool_club_invictus_gaming.json"
     },
     {
@@ -892,7 +892,7 @@
       "accentFrom": "#ef4444",
       "accentTo": "#391013",
       "foilHighlight": "#fef08a",
-      "poolSize": 35,
+      "poolSize": 39,
       "file": "pool_club_lgd_gaming.json"
     },
     {
@@ -924,7 +924,7 @@
       "accentFrom": "#ef4444",
       "accentTo": "#391013",
       "foilHighlight": "#fef08a",
-      "poolSize": 48,
+      "poolSize": 54,
       "file": "pool_club_tyloo.json"
     },
     {
@@ -956,7 +956,7 @@
       "accentFrom": "#0ea5e9",
       "accentTo": "#0a1f36",
       "foilHighlight": "#bae6fd",
-      "poolSize": 703,
+      "poolSize": 705,
       "file": "pool_role_sniper.json"
     },
     {
@@ -972,7 +972,7 @@
       "accentFrom": "#ef4444",
       "accentTo": "#380b10",
       "foilHighlight": "#fecaca",
-      "poolSize": 10025,
+      "poolSize": 10043,
       "file": "pool_role_entry.json"
     },
     {
@@ -988,7 +988,7 @@
       "accentFrom": "#10b981",
       "accentTo": "#082b20",
       "foilHighlight": "#a7f3d0",
-      "poolSize": 3319,
+      "poolSize": 3325,
       "file": "pool_role_support.json"
     },
     {
@@ -1004,7 +1004,7 @@
       "accentFrom": "#a855f7",
       "accentTo": "#260b42",
       "foilHighlight": "#e9d5ff",
-      "poolSize": 3005,
+      "poolSize": 3007,
       "file": "pool_role_solo.json"
     },
     {
@@ -1020,7 +1020,7 @@
       "accentFrom": "#06b6d4",
       "accentTo": "#092434",
       "foilHighlight": "#a5f3fc",
-      "poolSize": 10981,
+      "poolSize": 10985,
       "file": "pool_status_active.json"
     },
     {
@@ -1036,7 +1036,7 @@
       "accentFrom": "#b45309",
       "accentTo": "#281506",
       "foilHighlight": "#fde68a",
-      "poolSize": 6071,
+      "poolSize": 6095,
       "file": "pool_status_retired.json"
     }
   ]
