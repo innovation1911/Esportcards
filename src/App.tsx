@@ -46,6 +46,7 @@ import {
   decodeGiftCode,
   loadRoster,
   resolveCardById,
+  resolveCardsByIds,
   warmCommonShards,
   type LoadedRoster,
 } from './game/roster';
@@ -138,6 +139,19 @@ export const App: React.FC = () => {
         setRoster(data);
         warmCommonShards(data);
         setSave((prev) => normalizeMarket(prev, data.themes));
+        // 若已收集卡片尚未写入新版缓存（如跨版本刷新分项目排名），静默按需回补并缓存
+        const ownedIds = Object.keys(loadSave().collection).map(Number);
+        const missingIds = ownedIds.filter((id) => !data.byId.has(id));
+        if (missingIds.length > 0) {
+          resolveCardsByIds(data, missingIds)
+            .then((cards) => {
+              cacheOwnedCards(cards);
+              setRoster({ ...data });
+            })
+            .catch(() => {
+              // ignore silent hydration error
+            });
+        }
       })
       .catch((err: unknown) => setLoadError(err instanceof Error ? err.message : '加载失败'));
   }, []);

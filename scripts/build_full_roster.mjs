@@ -734,21 +734,30 @@ async function main() {
     });
   }
 
-  // 3. 全局排序编号（SSP 纪念巅峰卡位列全史殿堂最前列）
+  // 3. 按各游戏项目独立排序编号（每个项目各自从 #1 起算，如 LoL #1 Faker / CS2 #1 ZywOo / DOTA2 #1 Yatoro）
   const rarityOrd = Object.fromEntries(RARITIES.map((r, i) => [r, i]));
-  finalPlayers.sort(
-    (a, b) =>
-      rarityOrd[b.rarity] - rarityOrd[a.rarity] ||
-      b.rating - a.rating ||
-      b.majorTitles - a.majorTitles ||
-      b.earningsUsd - a.earningsUsd,
-  );
+  const cmpCard = (a, b) =>
+    rarityOrd[b.rarity] - rarityOrd[a.rarity] ||
+    b.rating - a.rating ||
+    b.majorTitles - a.majorTitles ||
+    b.earningsUsd - a.earningsUsd;
 
+  const groupedByGame = new Map();
+  for (const p of finalPlayers) {
+    if (!groupedByGame.has(p.game)) groupedByGame.set(p.game, []);
+    groupedByGame.get(p.game).push(p);
+  }
+  for (const list of groupedByGame.values()) {
+    list.sort(cmpCard);
+    const gTotal = list.length;
+    list.forEach((p, idx) => {
+      p.rank = idx + 1;
+      p.percentile = Number((((gTotal - p.rank) / Math.max(1, gTotal)) * 100).toFixed(2));
+    });
+  }
+
+  finalPlayers.sort((a, b) => cmpCard(a, b) || a.rank - b.rank);
   const total = finalPlayers.length;
-  finalPlayers.forEach((p, i) => {
-    p.rank = i + 1;
-    p.percentile = Number((((total - p.rank) / Math.max(1, total)) * 100).toFixed(2));
-  });
 
   // 4. 按稀有度切片写出静态分片（先清理旧 pool_*.json）
   await fs.mkdir(DATA_DIR, { recursive: true });

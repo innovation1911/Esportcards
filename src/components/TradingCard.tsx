@@ -350,7 +350,9 @@ export const TradingCard: React.FC<TradingCardProps> = ({
               {craftMeta.shortBadge}
             </span>
           )}
-          <span className="ec-serial-num">#{String(card.rank).padStart(3, '0')}</span>
+          <span className="ec-serial-num">
+            {gMeta.short} #{String(card.rank).padStart(3, '0')}
+          </span>
         </div>
       </div>
 

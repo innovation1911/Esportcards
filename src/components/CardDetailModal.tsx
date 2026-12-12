@@ -105,7 +105,9 @@ export const CardDetailModal: React.FC<CardDetailModalProps> = ({
               <span className="ec-game-chip-mini" style={{ background: gMeta.accentBg }}>
                 {gMeta.name}
               </span>
-              <span className="detail-rank-tag">#{card.rank}</span>
+              <span className="detail-rank-tag">
+                {gMeta.short} #{card.rank}
+              </span>
             </div>
 
             <h2 className="detail-title">

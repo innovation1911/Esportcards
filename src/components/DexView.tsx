@@ -88,7 +88,11 @@ export const DexView: React.FC<DexViewProps> = ({
       if (sortBy === 'recent') return b.lastAt - a.lastAt;
       if (sortBy === 'rating') return b.card.rating - a.card.rating || a.card.rank - b.card.rank;
       if (sortBy === 'count') return b.count - a.count || a.card.rank - b.card.rank;
-      return RARITY_ORDER[b.card.rarity] - RARITY_ORDER[a.card.rarity] || a.card.rank - b.card.rank;
+      return (
+        RARITY_ORDER[b.card.rarity] - RARITY_ORDER[a.card.rarity] ||
+        b.card.rating - a.card.rating ||
+        a.card.rank - b.card.rank
+      );
     });
     return list;
   }, [ownedList, favOnly, champOnly, gameFilter, rarityFilter, statusFilter, query, sortBy]);

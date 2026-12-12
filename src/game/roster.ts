@@ -28,7 +28,7 @@ export interface LoadedRoster {
   themePoolCache: Map<string, ThemePoolPayload>;
 }
 
-const OWNED_CARDS_CACHE_KEY = 'esportscards_owned_cards_v3';
+const OWNED_CARDS_CACHE_KEY = 'esportscards_owned_cards_v4';
 const OWNED_CARDS_FLUSH_DELAY_MS = 400;
 const COMMON_WARM_RARITIES: Rarity[] = ['N', 'UC', 'R', 'SR'];
 

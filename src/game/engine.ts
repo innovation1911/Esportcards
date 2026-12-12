@@ -718,12 +718,17 @@ export function computePullClue(
     };
   }
 
-  const top = [...items].sort((a, b) => a.card.rank - b.card.rank)[0];
+  const top = [...items].sort(
+    (a, b) =>
+      RARITY_ORDER[b.card.rarity] - RARITY_ORDER[a.card.rarity] ||
+      b.card.rating - a.card.rating ||
+      a.card.rank - b.card.rank,
+  )[0];
   const gMeta = GAME_META[top.card.game];
   return {
     kind: 'game',
     badge: `${gMeta.short} 选手`,
-    title: `本包最佳：${top.card.handle}（全史 #${top.card.rank}）`,
+    title: `本包最佳：${top.card.handle}（${gMeta.short} #${top.card.rank}）`,
     detail: `${top.card.signatureHonor} · 综合评分 ${top.card.rating}`,
     filterQuery: gMeta.short,
   };
