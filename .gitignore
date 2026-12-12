@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.local-artifacts/
+.env
+.env.*
+*.tsbuildinfo
+__pycache__/
+.vercel/

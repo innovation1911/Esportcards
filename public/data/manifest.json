@@ -1,0 +1,87 @@
+{
+  "v": 4,
+  "updatedAt": "2026-12-12",
+  "source": "Liquipedia (CC-BY-SA 3.0)",
+  "isSeedPrototype": false,
+  "totalCorpus": 17051,
+  "staticPortraitCount": 461,
+  "withImageCount": 10023,
+  "gameCounts": {
+    "cs2": 3405,
+    "lol": 3503,
+    "dota2": 1283,
+    "valorant": 2902,
+    "sc": 1302,
+    "wc3": 701,
+    "pubg": 851,
+    "apex": 951,
+    "ow": 1151,
+    "fgc": 1002
+  },
+  "rarityCounts": {
+    "N": 5959,
+    "UC": 4769,
+    "R": 3237,
+    "SR": 1903,
+    "SSR": 785,
+    "UR": 282,
+    "SP": 96,
+    "SSP": 20
+  },
+  "rarityShards": {
+    "N": [
+      "pool_n_0.json",
+      "pool_n_1.json",
+      "pool_n_2.json",
+      "pool_n_3.json",
+      "pool_n_4.json"
+    ],
+    "UC": [
+      "pool_uc_0.json",
+      "pool_uc_1.json",
+      "pool_uc_2.json",
+      "pool_uc_3.json"
+    ],
+    "R": [
+      "pool_r_0.json",
+      "pool_r_1.json",
+      "pool_r_2.json"
+    ],
+    "SR": [
+      "pool_sr_0.json",
+      "pool_sr_1.json"
+    ],
+    "SSR": [
+      "pool_ssr.json"
+    ],
+    "UR": [
+      "pool_ur.json"
+    ],
+    "SP": [
+      "pool_sp.json"
+    ],
+    "SSP": [
+      "pool_ssp.json"
+    ]
+  },
+  "shardFiles": [
+    "pool_n_0.json",
+    "pool_n_1.json",
+    "pool_n_2.json",
+    "pool_n_3.json",
+    "pool_n_4.json",
+    "pool_uc_0.json",
+    "pool_uc_1.json",
+    "pool_uc_2.json",
+    "pool_uc_3.json",
+    "pool_r_0.json",
+    "pool_r_1.json",
+    "pool_r_2.json",
+    "pool_sr_0.json",
+    "pool_sr_1.json",
+    "pool_ssr.json",
+    "pool_ur.json",
+    "pool_sp.json",
+    "pool_ssp.json"
+  ]
+}
