@@ -239,7 +239,7 @@ function normalizeRates(raw: Record<Rarity, number>): Record<Rarity, number> {
   return out;
 }
 
-/** 根据卡包类型与玩家等级计算 8 档稀有度概率（0..100%） */
+/** 根据卡包类型与玩家等级计算 8 档稀有度概率（0..100%，长线克制稀缺版） */
 export function getDropRates(packId: PackId, level: number): Record<Rarity, number> {
   const lv = Math.max(1, Math.min(100, level));
   const t = (lv - 1) / 99;
@@ -250,31 +250,31 @@ export function getDropRates(packId: PackId, level: number): Record<Rarity, numb
       UC: 0,
       R: 0,
       SR: 0,
-      SSR: 48 - t * 14,
-      UR: 28 + t * 4,
-      SP: 17 + t * 5,
-      SSP: 7 + t * 5,
+      SSR: 82 - t * 6,
+      UR: 13.8 + t * 3.2,
+      SP: 3.7 + t * 2.1,
+      SSP: 0.5 + t * 0.7,
     };
     return normalizeRates(raw);
   }
 
   const packBoost: Record<PackId, number> = {
     basic: 0,
-    plus: 0.12,
-    rare: 0.22,
-    ten: 0.28,
+    plus: 0.08,
+    rare: 0.16,
+    ten: 0.22,
     gold: 1,
   };
   const b = Math.min(1, t * 0.78 + packBoost[packId]);
 
   const low: Record<Rarity, number> = {
-    N: 46, UC: 26, R: 14, SR: 8.2, SSR: 3.6, UR: 1.4, SP: 0.65, SSP: 0.15,
+    N: 54.0, UC: 26.5, R: 12.5, SR: 5.8, SSR: 1.0, UR: 0.16, SP: 0.035, SSP: 0.005,
   };
   const mid: Record<Rarity, number> = {
-    N: 28, UC: 22, R: 19, SR: 15, SSR: 8.8, UR: 4.3, SP: 2.2, SSP: 0.7,
+    N: 42.0, UC: 27.0, R: 17.5, SR: 10.6, SSR: 2.35, UR: 0.42, SP: 0.11, SSP: 0.02,
   };
   const high: Record<Rarity, number> = {
-    N: 13, UC: 16, R: 18, SR: 19, SSR: 15.5, UR: 9.5, SP: 7.0, SSP: 2.0,
+    N: 30.0, UC: 26.0, R: 22.0, SR: 16.8, SSR: 4.1, UR: 0.8, SP: 0.25, SSP: 0.05,
   };
 
   const raw = {} as Record<Rarity, number>;
@@ -441,11 +441,11 @@ export async function openPack(
       if (!alreadyHit) minR = meta.guarantee;
     }
 
-    if (!minR && pityUR >= 45) {
+    if (!minR && pityUR >= 160) {
       minR = 'UR';
-    } else if (!minR && pitySR >= 18) {
+    } else if (!minR && pitySR >= 32) {
       minR = 'SR';
-    } else if (!minR && pityR >= 7) {
+    } else if (!minR && pityR >= 12) {
       minR = 'R';
     }
 
@@ -528,9 +528,9 @@ export async function openThemePack(
       if (!alreadyHit) minR = meta.guarantee;
     }
 
-    if (!minR && pityUR >= 45) minR = 'UR';
-    else if (!minR && pitySR >= 18) minR = 'SR';
-    else if (!minR && pityR >= 7) minR = 'R';
+    if (!minR && pityUR >= 160) minR = 'UR';
+    else if (!minR && pitySR >= 32) minR = 'SR';
+    else if (!minR && pityR >= 12) minR = 'R';
 
     const rarity = rollRarity(baseRates, minR, availSet);
     rolledRarities.push(rarity);
