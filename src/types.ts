@@ -23,7 +23,7 @@ export type PackSelectionKey = `std:${PackId}` | `theme:${string}`;
 
 export type StatKey = 'trophy' | 'peak' | 'skill' | 'intl' | 'dominance' | 'fame';
 
-export type CardEdition = 'career' | 'prime';
+export type CardEdition = 'career' | 'prime' | 'easter';
 
 /**
  * 重复抽卡自动累进解锁的卡面工艺等级（精简为 3 档高区分度工艺）：

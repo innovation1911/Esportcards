@@ -628,7 +628,13 @@ export const RevealStage: React.FC<RevealStageProps> = ({
             >
               <div className="walkout-beams" aria-hidden="true" />
               <div className="walkout-tier-banner" style={{ color: stageColor }}>
-                <span>{card.edition === 'prime' && card.editionLabel ? card.editionLabel : 'WALKOUT'}</span>
+                <span>
+                  {card.edition === 'prime' && card.editionLabel
+                    ? card.editionLabel
+                    : card.edition === 'easter'
+                      ? `EASTER EGG · ${card.editionLabel ?? 'SECRET'}`
+                      : 'WALKOUT'}
+                </span>
                 <strong>{rMeta.label} · {rMeta.enTitle}</strong>
               </div>
 

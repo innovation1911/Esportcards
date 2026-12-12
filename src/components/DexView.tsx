@@ -78,7 +78,7 @@ export const DexView: React.FC<DexViewProps> = ({
       if (q) {
         const gMeta = GAME_META[card.game];
         const clubsStr = card.clubs ? card.clubs.join(' ') : '';
-        const hay = `${card.handle} ${card.realName} ${card.team} ${card.teamShort} ${clubsStr} ${card.countryName} ${card.role} ${card.roleArchetype ?? ''} ${card.editionLabel ?? ''} ${card.editionYear ?? ''} ${gMeta.short} ${gMeta.name}`.toLowerCase();
+        const hay = `${card.handle} ${card.realName} ${card.team} ${card.teamShort} ${clubsStr} ${card.countryName} ${card.role} ${card.roleArchetype ?? ''} ${card.editionLabel ?? ''} ${card.editionYear ?? ''} ${card.edition === 'easter' ? '彩蛋 easter' : ''} ${card.signatureHonor} ${gMeta.short} ${gMeta.name}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;

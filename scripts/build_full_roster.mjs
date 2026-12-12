@@ -19,7 +19,7 @@ import {
   normalizeClub,
   WIKI_SOURCES,
 } from './pipeline_config.mjs';
-import { buildOverrideMap, SSP_MOMENT_CARDS } from './pipeline_overrides.mjs';
+import { buildOverrideMap, EASTER_EGG_CARDS, SSP_MOMENT_CARDS } from './pipeline_overrides.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -734,7 +734,55 @@ async function main() {
     });
   }
 
-  // 3. 按各游戏项目独立排序编号（每个项目各自从 #1 起算，如 LoL #1 Faker / CS2 #1 ZywOo / DOTA2 #1 Yatoro）
+  // 2.6 注入特别收录彩蛋卡（edition: 'easter'），支持专属编号 customRank，不挤占职业选手排位
+  for (const e of EASTER_EGG_CARDS) {
+    const id = stablePlayerId(e.wiki, `${e.slug}::easter`);
+    const club = normalizeClub(e.team);
+    const clubSet = new Set([e.team, ...(e.pastClubs || []).map((c) => normalizeClub(c).team)]);
+    clubSet.delete('Free Agent');
+    const clubsArr = [...clubSet];
+    const rating = computeOverallRating(e.stats);
+    const staticPortraitFile = existingStaticPortraits.get(id);
+
+    finalPlayers.push({
+      id,
+      rank: e.customRank || 9999,
+      slug: e.slug,
+      wiki: e.wiki,
+      handle: e.handle,
+      realName: e.realName,
+      game: e.game,
+      tier: ['cs2', 'lol', 'dota2', 'valorant'].includes(e.game) ? 'T0' : 'T1',
+      rarity: e.rarity,
+      edition: 'easter',
+      editionYear: e.editionYear,
+      editionLabel: e.editionLabel,
+      rating,
+      percentile: 99,
+      countryCode: e.countryCode,
+      countryName: e.countryName,
+      role: e.role,
+      roleArchetype: e.roleArchetype,
+      team: e.team || club.team,
+      teamShort: e.teamShort || club.teamShort,
+      teamColor: e.teamColor || club.teamColor,
+      ...(clubsArr.length > 1 ? { clubs: clubsArr } : {}),
+      active: e.active,
+      debutYear: e.debutYear,
+      earningsUsd: e.earningsUsd,
+      majorTitles: e.majorTitles,
+      sTierTitles: e.sTierTitles,
+      signatureHonor: e.signatureHonor,
+      bio: e.bio,
+      traits: e.traits,
+      stats: e.stats,
+      portraitFile: staticPortraitFile,
+      lpImageFile: e.lpImageFile,
+      liquipediaUrl: e.liquipediaUrl || `https://liquipedia.net/${e.wiki}/${encodeURIComponent(e.slug)}`,
+    });
+  }
+
+  // 3. 按各游戏项目独立排序编号（每个项目各自从 #1 起算；彩蛋卡保留专属编号，不挤占正式职业排位）
   const rarityOrd = Object.fromEntries(RARITIES.map((r, i) => [r, i]));
   const cmpCard = (a, b) =>
     rarityOrd[b.rarity] - rarityOrd[a.rarity] ||
@@ -744,6 +792,7 @@ async function main() {
 
   const groupedByGame = new Map();
   for (const p of finalPlayers) {
+    if (p.edition === 'easter') continue;
     if (!groupedByGame.has(p.game)) groupedByGame.set(p.game, []);
     groupedByGame.get(p.game).push(p);
   }

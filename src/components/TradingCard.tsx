@@ -228,6 +228,7 @@ export const TradingCard: React.FC<TradingCardProps> = ({
 
   const rarityClass = `rarity-${card.rarity.toLowerCase()}`;
   const isPrimeMoment = card.edition === 'prime' && Boolean(card.editionLabel);
+  const isEasterEgg = card.edition === 'easter';
   const craftClass = `craft-${craftTier}`;
   const cardStyle = {
     '--rarity-color': rMeta.color,
@@ -242,7 +243,7 @@ export const TradingCard: React.FC<TradingCardProps> = ({
     return (
       <button
         type="button"
-        className={`ec-card ec-compact ${rarityClass} ${craftClass} ${isPrimeMoment ? 'is-prime-moment' : ''}`}
+        className={`ec-card ec-compact ${rarityClass} ${craftClass} ${isPrimeMoment ? 'is-prime-moment' : ''} ${isEasterEgg ? 'is-easter-egg' : ''}`}
         style={cardStyle}
         onClick={onClick}
       >
@@ -293,6 +294,7 @@ export const TradingCard: React.FC<TradingCardProps> = ({
           )}
           {count && count > 1 && <span className="ec-count-pip">×{count}</span>}
           {isPrimeMoment && <span className="ec-moment-pill-mini">★ {card.editionLabel}</span>}
+          {isEasterEgg && <span className="ec-easter-pill-mini">★ {card.editionLabel || '彩蛋'}</span>}
         </div>
 
         <div className="ec-compact-footer">
@@ -315,7 +317,7 @@ export const TradingCard: React.FC<TradingCardProps> = ({
   return (
     <div
       ref={cardRef}
-      className={`ec-card ec-full ${rarityClass} ${craftClass} ${isPrimeMoment ? 'is-prime-moment' : ''} ${interactive ? 'is-tiltable' : ''}`}
+      className={`ec-card ec-full ${rarityClass} ${craftClass} ${isPrimeMoment ? 'is-prime-moment' : ''} ${isEasterEgg ? 'is-easter-egg' : ''} ${interactive ? 'is-tiltable' : ''}`}
       style={cardStyle}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
@@ -332,11 +334,15 @@ export const TradingCard: React.FC<TradingCardProps> = ({
       <div className="ec-glare" aria-hidden="true" />
       {craftTier >= 1 && <div className="ec-sparkles" aria-hidden="true" />}
 
-      {/* 球星卡顶栏：品牌铭文 / SSP 纪念年份标 + 工艺徽记 + 全史编号 */}
+      {/* 球星卡顶栏：品牌铭文 / SSP 纪念年份标 / 彩蛋标 + 工艺徽记 + 项目编号 */}
       <div className="ec-top-bar">
         {isPrimeMoment ? (
           <span className="ec-brand-mark is-prime-moment">
             <Trophy size={11} /> {card.editionLabel}
+          </span>
+        ) : isEasterEgg ? (
+          <span className="ec-brand-mark is-easter-egg">
+            <Sparkles size={11} /> {card.editionLabel || 'EASTER EGG'}
           </span>
         ) : (
           <span className="ec-brand-mark">
@@ -416,6 +422,11 @@ export const TradingCard: React.FC<TradingCardProps> = ({
               <Sparkles size={10} /> {card.editionYear} 纪念巅峰
             </div>
           )}
+          {isEasterEgg && (
+            <div className="ec-easter-ribbon">
+              <Sparkles size={10} /> 特别收录 · 彩蛋卡
+            </div>
+          )}
           <div className="ec-portrait-corner-role">
             <span>{card.role}</span>
             <span className={`ec-status-dot ${card.active ? 'is-active' : 'is-retired'}`}>
@@ -478,7 +489,7 @@ export const TradingCard: React.FC<TradingCardProps> = ({
           {card.signatureHonor}
         </span>
         <span className="ec-edition-tag">
-          {isPrimeMoment ? `MOMENT ${card.editionYear}` : craftMeta.enLabel}
+          {isPrimeMoment ? `MOMENT ${card.editionYear}` : isEasterEgg ? 'EASTER EGG' : craftMeta.enLabel}
         </span>
       </div>
     </div>

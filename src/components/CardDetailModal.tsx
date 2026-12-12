@@ -102,6 +102,11 @@ export const CardDetailModal: React.FC<CardDetailModalProps> = ({
                   <Sparkles size={11} /> {card.editionLabel}
                 </span>
               )}
+              {card.edition === 'easter' && (
+                <span className="ec-easter-pill-detail">
+                  <Sparkles size={11} /> 彩蛋卡{card.editionLabel ? ` · ${card.editionLabel}` : ''}
+                </span>
+              )}
               <span className="ec-game-chip-mini" style={{ background: gMeta.accentBg }}>
                 {gMeta.name}
               </span>

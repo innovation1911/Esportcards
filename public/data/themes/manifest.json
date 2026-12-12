@@ -24,7 +24,7 @@
       "accentFrom": "#d97706",
       "accentTo": "#3b1d06",
       "foilHighlight": "#fde68a",
-      "poolSize": 3405,
+      "poolSize": 3406,
       "file": "pool_game_cs2.json"
     },
     {
@@ -235,7 +235,7 @@
       "accentTo": "#450a0a",
       "foilHighlight": "#fde047",
       "countryCode": "CN",
-      "poolSize": 1700,
+      "poolSize": 1701,
       "file": "pool_country_cn.json"
     },
     {
@@ -972,7 +972,7 @@
       "accentFrom": "#ef4444",
       "accentTo": "#380b10",
       "foilHighlight": "#fecaca",
-      "poolSize": 10024,
+      "poolSize": 10025,
       "file": "pool_role_entry.json"
     },
     {
@@ -1020,7 +1020,7 @@
       "accentFrom": "#06b6d4",
       "accentTo": "#092434",
       "foilHighlight": "#a5f3fc",
-      "poolSize": 10980,
+      "poolSize": 10981,
       "file": "pool_status_active.json"
     },
     {

@@ -609,6 +609,48 @@ export const SSP_MOMENT_CARDS = [
   },
 ];
 
+/**
+ * 特别收录彩蛋卡（edition: 'easter'）：
+ * 收录圈内极具梗与影响力的知名解说 / 主播 / 传奇前选手彩蛋卡，
+ * 使用专属 customRank 编号，不占用各项目正式职业选手排名序列。
+ */
+export const EASTER_EGG_CARDS = [
+  {
+    wiki: 'counterstrike',
+    slug: 'MachineWJQ',
+    handle: 'MachineWJQ',
+    realName: '刘亦博 · 玩机器',
+    game: 'cs2',
+    rarity: 'SSR',
+    editionYear: 2017,
+    editionLabel: '6657 彩蛋',
+    customRank: 6657,
+    countryCode: 'CN',
+    countryName: '中国',
+    role: 'Caster / Rifler',
+    roleArchetype: 'entry',
+    team: 'EPHORSE',
+    teamShort: 'EPH',
+    teamColor: '#a855f7',
+    pastClubs: ['EPHORSE', 'Team Zero (Chinese team)'],
+    active: true,
+    debutYear: 2017,
+    earningsUsd: 5000,
+    majorTitles: 0,
+    sTierTitles: 0,
+    signatureHonor: 'EPHORSE 电竞一匹马主力 · 2017 城市精英赛冠军 · 2025 福布斯中国电竞年度杰出解说',
+    bio: '前 EPHORSE（电竞一匹马）与 Team Zero 选手，现 CNCS 极具影响力的 6657 赛事解说与人气主播，江湖人称“C9 的 Shroud 本人”。',
+    traits: [
+      { label: '6657 彩蛋', tone: 'gold' },
+      { label: '电竞一匹马', tone: 'cyan' },
+      { label: '杰出解说', tone: 'crimson' },
+    ],
+    stats: { trophy: 66, peak: 76, skill: 74, intl: 72, dominance: 78, fame: 99 },
+    lpImageFile: 'MachineWJQ at prohouse 2020.jpg',
+    liquipediaUrl: 'https://liquipedia.net/counterstrike/MachineWJQ',
+  },
+];
+
 function normKey(s) {
   return String(s || '').toLowerCase().replace(/[\s_-]+/g, '');
 }

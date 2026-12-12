@@ -3760,6 +3760,66 @@ button {
   box-shadow: 0 18px 46px rgba(0, 0, 0, 0.72), 0 0 34px rgba(254, 240, 138, 0.34);
 }
 
+/* 特别收录彩蛋卡面专属徽记（紫青霓虹全息标识） */
+.ec-brand-mark.is-easter-egg {
+  color: #e9d5ff;
+  background: linear-gradient(90deg, rgba(168, 85, 247, 0.26), rgba(34, 211, 238, 0.24));
+  border: 1px solid rgba(192, 132, 252, 0.56);
+  padding: 2px 8px;
+  border-radius: 999px;
+  text-shadow: 0 0 10px rgba(192, 132, 252, 0.58);
+}
+
+.ec-easter-ribbon {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #f8fafc;
+  background: linear-gradient(110deg, #9333ea 0%, #c026d3 52%, #06b6d4 100%);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55), 0 0 14px rgba(192, 132, 252, 0.55);
+}
+
+.ec-easter-pill-mini {
+  position: absolute;
+  left: 6px;
+  top: 6px;
+  z-index: 3;
+  font-size: 0.56rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  padding: 2px 6px;
+  border-radius: 5px;
+  color: #ffffff;
+  background: linear-gradient(110deg, #9333ea, #c026d3 55%, #06b6d4);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.55);
+}
+
+.ec-easter-pill-detail {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: #ffffff;
+  background: linear-gradient(110deg, #9333ea 0%, #c026d3 52%, #06b6d4 100%);
+}
+
+.ec-card.is-easter-egg {
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.72), 0 0 32px rgba(168, 85, 247, 0.34);
+}
+
 /* 横版实体玻璃柜台卡包舞台 */
 .counter-stage {
   --counter-glow: #f5c84c;
