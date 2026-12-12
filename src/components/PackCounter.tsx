@@ -9,7 +9,7 @@ import {
   Sparkles,
   Trophy,
 } from 'lucide-react';
-import type { PackSelectionKey, PackVisualSpec } from '../types';
+import type { PackSelectionKey, PackVisualSpec, Rarity } from '../types';
 import { BoosterPack } from './BoosterPack';
 import { CountryFlag } from './CountryFlag';
 
@@ -30,6 +30,7 @@ interface PackCounterProps {
   freeClaimAmount: number;
   modalOpen: boolean;
   onSelect: (key: PackSelectionKey) => void;
+  onPreparePack: (key: PackSelectionKey) => Promise<Rarity | null>;
   onOpenPack: (key: PackSelectionKey) => void;
   onClaimFreeBasic: () => void;
   onGoMarket: () => void;
@@ -58,6 +59,7 @@ export const PackCounter: React.FC<PackCounterProps> = ({
   freeClaimAmount,
   modalOpen,
   onSelect,
+  onPreparePack,
   onOpenPack,
   onClaimFreeBasic,
   onGoMarket,
@@ -329,6 +331,7 @@ export const PackCounter: React.FC<PackCounterProps> = ({
                       spec={spec}
                       count={item.count}
                       hideInstruction
+                      onPrepareOpen={() => onPreparePack(item.key)}
                       onOpen={() => onOpenPack(item.key)}
                     />
                   ) : (

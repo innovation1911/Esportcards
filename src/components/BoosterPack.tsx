@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Crown, Shield, Sparkles, Trophy } from 'lucide-react';
+import { RARITY_ORDER } from '../game/constants';
 import { sound } from '../game/sound';
-import type { PackVisualSpec } from '../types';
+import type { PackVisualSpec, Rarity } from '../types';
 import { CountryFlag } from './CountryFlag';
 
 export interface BoosterPackProps {
@@ -9,7 +10,105 @@ export interface BoosterPackProps {
   count: number;
   disabled?: boolean;
   hideInstruction?: boolean;
+  onPrepareOpen?: () => Promise<Rarity | null>;
   onOpen: () => void;
+}
+
+interface TearVfxTheme {
+  tierClass: string;
+  color: string;
+  glow: string;
+  sparks: string[];
+  burstMs: number;
+  burstSparks: number;
+  isRainbow: boolean;
+  isHighTier: boolean;
+}
+
+function getTearVfxTheme(rarity: Rarity | null): TearVfxTheme {
+  if (!rarity) {
+    return {
+      tierClass: 'tear-n',
+      color: '#e2e8f0',
+      glow: 'rgba(226, 232, 240, 0.72)',
+      sparks: ['#ffffff', '#e2e8f0', '#cbd5e1'],
+      burstMs: 220,
+      burstSparks: 24,
+      isRainbow: false,
+      isHighTier: false,
+    };
+  }
+  const ord = RARITY_ORDER[rarity];
+  if (ord >= RARITY_ORDER.UR) {
+    return {
+      tierClass: 'tear-rainbow',
+      color: '#f472b6',
+      glow: 'rgba(244, 114, 182, 0.96)',
+      sparks: ['#ffffff', '#ff5e7e', '#fde047', '#34d399', '#38bdf8', '#c084fc', '#f472b6'],
+      burstMs: 560,
+      burstSparks: 78,
+      isRainbow: true,
+      isHighTier: true,
+    };
+  }
+  if (rarity === 'SSR') {
+    return {
+      tierClass: 'tear-ssr',
+      color: '#fde047',
+      glow: 'rgba(250, 204, 21, 0.96)',
+      sparks: ['#ffffff', '#fffbeb', '#fef08a', '#f5c84c', '#f59e0b'],
+      burstMs: 440,
+      burstSparks: 60,
+      isRainbow: false,
+      isHighTier: true,
+    };
+  }
+  if (rarity === 'SR') {
+    return {
+      tierClass: 'tear-sr',
+      color: '#c084fc',
+      glow: 'rgba(192, 132, 252, 0.95)',
+      sparks: ['#ffffff', '#f3e8ff', '#d8b4fe', '#c084fc', '#9333ea'],
+      burstMs: 360,
+      burstSparks: 46,
+      isRainbow: false,
+      isHighTier: false,
+    };
+  }
+  if (rarity === 'R') {
+    return {
+      tierClass: 'tear-r',
+      color: '#38bdf8',
+      glow: 'rgba(56, 189, 248, 0.9)',
+      sparks: ['#ffffff', '#bae6fd', '#38bdf8', '#0ea5e9'],
+      burstMs: 280,
+      burstSparks: 34,
+      isRainbow: false,
+      isHighTier: false,
+    };
+  }
+  if (rarity === 'UC') {
+    return {
+      tierClass: 'tear-uc',
+      color: '#34d399',
+      glow: 'rgba(52, 211, 153, 0.85)',
+      sparks: ['#ffffff', '#a7f3d0', '#34d399', '#10b981'],
+      burstMs: 240,
+      burstSparks: 28,
+      isRainbow: false,
+      isHighTier: false,
+    };
+  }
+  return {
+    tierClass: 'tear-n',
+    color: '#cbd5e1',
+    glow: 'rgba(203, 213, 225, 0.78)',
+    sparks: ['#ffffff', '#f1f5f9', '#cbd5e1', '#94a3b8'],
+    burstMs: 210,
+    burstSparks: 22,
+    isRainbow: false,
+    isHighTier: false,
+  };
 }
 
 type PackStage = 'idle' | 'tearing' | 'burst';
@@ -37,7 +136,6 @@ const SNAPBACK_DAMPING = 22;
 const TEAR_TICK_STEP = 0.12;
 const TEAR_COMPLETE_THRESHOLD = 0.52;
 const AUTO_TEAR_DURATION_MS = 210;
-const BURST_DURATION_MS = 160;
 const SPARK_PAD_X = 24;
 const SPARK_PAD_TOP = 24;
 const SPARK_PAD_BOTTOM = 28;
@@ -62,15 +160,16 @@ export const BoosterPack: React.FC<BoosterPackProps> = ({
   count,
   disabled = false,
   hideInstruction = false,
+  onPrepareOpen,
   onOpen,
 }) => {
   const isEmpty = count <= 0;
   const isBlocked = disabled || isEmpty;
-  const isHighTier = Boolean(spec.isGold) || spec.packId === 'ten' || spec.category === 'champion';
 
   const [stage, setStage] = useState<PackStage>('idle');
   const [isDragging, setIsDragging] = useState(false);
   const [tearDir, setTearDir] = useState<TearDirection>(1);
+  const [tearRarity, setTearRarity] = useState<Rarity | null>(null);
 
   const packRef = useRef<HTMLDivElement>(null);
   const stripRef = useRef<HTMLDivElement>(null);
@@ -78,10 +177,11 @@ export const BoosterPack: React.FC<BoosterPackProps> = ({
 
   const onOpenRef = useRef(onOpen);
   onOpenRef.current = onOpen;
-  const accentFromRef = useRef(spec.foilHighlight);
-  accentFromRef.current = spec.foilHighlight;
-  const isHighTierRef = useRef(isHighTier);
-  isHighTierRef.current = isHighTier;
+  const onPrepareOpenRef = useRef(onPrepareOpen);
+  onPrepareOpenRef.current = onPrepareOpen;
+  const tearRarityRef = useRef<Rarity | null>(null);
+  const preparingRef = useRef(false);
+  const pendingPrepareRef = useRef<Promise<Rarity | null> | null>(null);
 
   const stageRef = useRef<PackStage>('idle');
   const tearRef = useRef(0);
@@ -258,6 +358,26 @@ export const BoosterPack: React.FC<BoosterPackProps> = ({
     sparkRafRef.current = requestAnimationFrame(tickSparks);
   };
 
+  const ensurePrepared = (): Promise<Rarity | null> => {
+    if (tearRarityRef.current) return Promise.resolve(tearRarityRef.current);
+    if (pendingPrepareRef.current) return pendingPrepareRef.current;
+    const fn = onPrepareOpenRef.current;
+    if (!fn) return Promise.resolve(null);
+    const p = fn()
+      .then((r) => {
+        if (r) {
+          tearRarityRef.current = r;
+          setTearRarity(r);
+        }
+        return r;
+      })
+      .finally(() => {
+        if (pendingPrepareRef.current === p) pendingPrepareRef.current = null;
+      });
+    pendingPrepareRef.current = p;
+    return p;
+  };
+
   const emitTearSparks = (progress: number, dir: TearDirection, amount: number) => {
     if (prefersReducedMotion()) return;
     const canvas = sparkCanvasRef.current;
@@ -269,11 +389,12 @@ export const BoosterPack: React.FC<BoosterPackProps> = ({
     const tipRatio = dir === 1 ? progress : 1 - progress;
     const originX = SPARK_PAD_X + tipRatio * seamWidth;
     const originY = h - SPARK_PAD_BOTTOM;
-    const palette = ['#ffffff', '#fef08a', '#f5c84c', accentFromRef.current];
+    const vfx = getTearVfxTheme(tearRarityRef.current);
+    const palette = vfx.sparks;
 
     const sparks = sparksRef.current;
     for (let i = 0; i < amount; i++) {
-      if (sparks.length >= 96) sparks.shift();
+      if (sparks.length >= 120) sparks.shift();
       const angle = dir === 1 ? -Math.PI * (0.2 + Math.random() * 0.85) : -Math.PI * (Math.random() * 0.8);
       const speed = 1.8 + Math.random() * 4.4;
       const x = originX + (Math.random() - 0.5) * 6;
@@ -282,16 +403,16 @@ export const BoosterPack: React.FC<BoosterPackProps> = ({
         x, y, px: x, py: y,
         vx: Math.cos(angle) * speed - dir * (0.4 + Math.random() * 1.1),
         vy: Math.sin(angle) * speed - Math.random() * 1.2,
-        size: 1.4 + Math.random() * 2.1,
+        size: (vfx.isRainbow ? 1.8 : 1.4) + Math.random() * 2.2,
         age: 0,
-        life: 210 + Math.random() * 220,
+        life: 210 + Math.random() * 240,
         color: palette[Math.floor(Math.random() * palette.length)],
       });
     }
     ensureSparkLoop();
   };
 
-  const emitBurstSparks = () => {
+  const emitBurstSparks = (vfx: TearVfxTheme) => {
     if (prefersReducedMotion()) return;
     const canvas = sparkCanvasRef.current;
     if (!canvas) return;
@@ -300,22 +421,22 @@ export const BoosterPack: React.FC<BoosterPackProps> = ({
     const h = rect.height || 76;
     const seamWidth = Math.max(40, w - SPARK_PAD_X * 2);
     const originY = h - SPARK_PAD_BOTTOM;
-    const palette = ['#ffffff', '#fef08a', '#f5c84c', accentFromRef.current];
+    const palette = vfx.sparks;
 
     const sparks = sparksRef.current;
-    for (let i = 0; i < 26; i++) {
-      if (sparks.length >= 110) sparks.shift();
+    for (let i = 0; i < vfx.burstSparks; i++) {
+      if (sparks.length >= 160) sparks.shift();
       const x = SPARK_PAD_X + Math.random() * seamWidth;
-      const y = originY + (Math.random() - 0.5) * 4;
-      const angle = -Math.PI * (0.12 + Math.random() * 0.76);
-      const speed = 2.4 + Math.random() * 5.8;
+      const y = originY + (Math.random() - 0.5) * 5;
+      const angle = -Math.PI * (0.08 + Math.random() * 0.84);
+      const speed = (vfx.isHighTier ? 3.2 : 2.4) + Math.random() * (vfx.isRainbow ? 7.2 : 5.6);
       sparks.push({
         x, y, px: x, py: y,
         vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed - 1.2,
-        size: 1.8 + Math.random() * 2.4,
+        vy: Math.sin(angle) * speed - (vfx.isHighTier ? 1.8 : 1.2),
+        size: (vfx.isHighTier ? 2.2 : 1.8) + Math.random() * 2.6,
         age: 0,
-        life: 240 + Math.random() * 260,
+        life: (vfx.isHighTier ? 340 : 250) + Math.random() * 280,
         color: palette[Math.floor(Math.random() * palette.length)],
       });
     }
@@ -345,27 +466,38 @@ export const BoosterPack: React.FC<BoosterPackProps> = ({
     setStage('burst');
     applyTearProgress(1, tearDirRef.current);
 
-    sound.playTear(isHighTierRef.current);
-    vibrateSafe([14, 24, 18]);
-    emitBurstSparks();
+    const runBurst = (rarity: Rarity | null) => {
+      const vfx = getTearVfxTheme(rarity);
+      sound.playTear(vfx.isHighTier);
+      vibrateSafe(vfx.isHighTier ? [16, 26, 22] : [12, 20]);
+      emitBurstSparks(vfx);
 
-    if (!prefersReducedMotion()) {
-      const s = springRef.current;
-      s.targetRx = 6; s.targetRy = 0; s.targetMx = 50; s.targetMy = 12;
-      ensureSpringLoop();
+      if (!prefersReducedMotion()) {
+        const s = springRef.current;
+        s.targetRx = 6; s.targetRy = 0; s.targetMx = 50; s.targetMy = 12;
+        ensureSpringLoop();
+      }
+
+      burstTimerRef.current = window.setTimeout(() => {
+        burstTimerRef.current = 0;
+        onOpenRef.current();
+        stageRef.current = 'idle';
+        setStage('idle');
+        tearDirRef.current = 1;
+        setTearDir(1);
+        tearRarityRef.current = null;
+        setTearRarity(null);
+        lastTickStepRef.current = 0;
+        applyTearProgress(0, 1);
+        resetTiltTargets();
+      }, vfx.burstMs);
+    };
+
+    if (tearRarityRef.current) {
+      runBurst(tearRarityRef.current);
+    } else {
+      ensurePrepared().then((r) => runBurst(r));
     }
-
-    burstTimerRef.current = window.setTimeout(() => {
-      burstTimerRef.current = 0;
-      onOpenRef.current();
-      stageRef.current = 'idle';
-      setStage('idle');
-      tearDirRef.current = 1;
-      setTearDir(1);
-      lastTickStepRef.current = 0;
-      applyTearProgress(0, 1);
-      resetTiltTargets();
-    }, BURST_DURATION_MS);
   };
 
   const startAutoTear = (fromProgress: number, durationMs: number, dir: TearDirection) => {
@@ -464,6 +596,10 @@ export const BoosterPack: React.FC<BoosterPackProps> = ({
     setStage('idle');
     tearDirRef.current = 1;
     setTearDir(1);
+    tearRarityRef.current = null;
+    setTearRarity(null);
+    pendingPrepareRef.current = null;
+    preparingRef.current = false;
     lastTickStepRef.current = 0;
     applyTearProgress(0, 1);
     resetTiltTargets();
@@ -505,14 +641,24 @@ export const BoosterPack: React.FC<BoosterPackProps> = ({
   };
 
   const handlePackClick = () => {
-    if (isBlocked || stageRef.current !== 'idle' || draggingRef.current || autoTearingRef.current) return;
-    startAutoTear(0, AUTO_TEAR_DURATION_MS, 1);
+    if (isBlocked || stageRef.current !== 'idle' || draggingRef.current || autoTearingRef.current || preparingRef.current) return;
+    preparingRef.current = true;
+    ensurePrepared()
+      .finally(() => {
+        preparingRef.current = false;
+      })
+      .then(() => {
+        if (stageRef.current === 'idle' && !draggingRef.current && !autoTearingRef.current) {
+          startAutoTear(0, AUTO_TEAR_DURATION_MS, 1);
+        }
+      });
   };
 
   const handleStripDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (isBlocked || stageRef.current === 'burst' || autoTearingRef.current) return;
     e.stopPropagation();
     cancelTearRaf();
+    void ensurePrepared();
     draggingRef.current = true;
     startXRef.current = e.clientX;
     maxDragDistRef.current = 0;
@@ -637,11 +783,14 @@ export const BoosterPack: React.FC<BoosterPackProps> = ({
     zIndex: 12,
   };
 
+  const tearVfx = getTearVfxTheme(tearRarity);
+
   const packClassName = [
     'booster-pack',
     spec.packId ? `pack-${spec.packId}` : 'pack-theme',
     spec.isGold ? 'pack-gold' : '',
     `stage-${stage}`,
+    stage !== 'idle' ? tearVfx.tierClass : '',
     isDragging ? 'is-dragging' : '',
     stage !== 'idle' ? 'is-tearing' : '',
     stage === 'burst' ? 'is-burst' : '',
@@ -662,6 +811,8 @@ export const BoosterPack: React.FC<BoosterPackProps> = ({
               '--pack-to': spec.accentTo,
               '--pack-foil': spec.foilHighlight,
               '--tear-dir': tearDir,
+              '--tear-color': tearVfx.color,
+              '--tear-glow': tearVfx.glow,
             } as React.CSSProperties
           }
           onPointerMove={handlePackPointerMove}
@@ -677,6 +828,9 @@ export const BoosterPack: React.FC<BoosterPackProps> = ({
             }
           }}
         >
+          {/* 爆开时根据本包最高稀有度释放的专属光环冲击波 */}
+          <div className="pack-burst-aura" aria-hidden="true" />
+
           {/* 顶部物理双层金属铝箔封口 */}
           <div className="pack-seal-assembly">
             <canvas ref={sparkCanvasRef} style={sparkCanvasStyle} aria-hidden="true" />

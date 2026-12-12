@@ -6,7 +6,6 @@ import {
   Crown,
   Gift,
   Lock,
-  RefreshCw,
   Shield,
   ShoppingBag,
   Sparkles,
@@ -31,7 +30,6 @@ interface MarketViewProps {
   onClaimMarketPack: (packId: PackId) => void;
   onClaimThemePack: (themeId: string) => void;
   onGoOpenPack: (key: `std:${PackId}` | `theme:${string}`) => void;
-  onRestockNow: () => void;
 }
 
 function formatMs(ms: number): string {
@@ -60,7 +58,6 @@ export const MarketView: React.FC<MarketViewProps> = ({
   onClaimMarketPack,
   onClaimThemePack,
   onGoOpenPack,
-  onRestockNow,
 }) => {
   const [now, setNow] = useState(() => Date.now());
   const [pulseKey, setPulseKey] = useState<string | null>(null);
@@ -130,9 +127,6 @@ export const MarketView: React.FC<MarketViewProps> = ({
           >
             <Sparkles size={13} /> 解锁路线 · LV.{save.level}{' '}
             {showRoadmap ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
-          </button>
-          <button type="button" className="btn-ghost-sm" onClick={onRestockNow} title="刷新本轮库存">
-            <RefreshCw size={13} /> 刷新库存
           </button>
         </div>
       </div>

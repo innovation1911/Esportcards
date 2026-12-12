@@ -225,11 +225,13 @@ export const RevealStage: React.FC<RevealStageProps> = ({
           rainbow,
         }));
       }
-      if (ord >= RARITY_ORDER.SSR) {
+      if (ord >= RARITY_ORDER.SR) {
         setFlashKey((k) => k + 1);
         setShowFlash(true);
-        setShakeActive(true);
         schedule(() => setShowFlash(false), 540);
+      }
+      if (ord >= RARITY_ORDER.SSR) {
+        setShakeActive(true);
         schedule(() => setShakeActive(false), 480);
       }
     },
@@ -541,14 +543,20 @@ export const RevealStage: React.FC<RevealStageProps> = ({
   const gMeta = GAME_META[card.game];
   const ord = RARITY_ORDER[card.rarity];
   const isSSRPlus = ord >= RARITY_ORDER.SSR;
+  const isRainbowTier = ord >= RARITY_ORDER.UR;
   const isMythic = ord >= RARITY_ORDER.SP;
   const isFlipped = phase === 'flipped';
   const isWalkingOut = phase === 'clue1' || phase === 'clue2' || phase === 'clue3';
+
+  const packBestRarity = items[bestIndex]?.card.rarity ?? 'N';
+  const packBestMeta = RARITY_META[packBestRarity];
+  const packBestIsRainbow = RARITY_ORDER[packBestRarity] >= RARITY_ORDER.UR;
 
   // 若正在假金光状态，故意先渲染 SSR 香槟金色！
   const showFakeGold = isFakeout && !fakeoutBroken && !isFlipped;
   const stageColor = showFakeGold ? RARITY_META.SSR.color : rMeta.color;
   const stageGlow = showFakeGold ? RARITY_META.SSR.glow : rMeta.glow;
+  const stageRainbow = isRainbowTier && !showFakeGold;
 
   const backPrompt =
     phase === 'fakeout' ? 'SIGNAL SHIFT' : '点击或按 Space 揭晓';
@@ -557,6 +565,7 @@ export const RevealStage: React.FC<RevealStageProps> = ({
     'reveal-stage',
     isFlipped && isSSRPlus ? 'is-ssr-plus' : '',
     isFlipped && isMythic ? 'is-mythic' : '',
+    stageRainbow ? 'is-rainbow' : '',
     isWalkingOut ? 'is-walkout' : '',
     phase === 'fakeout' ? 'is-fakeout' : '',
     shakeActive ? 'reveal-shake' : '',
@@ -571,13 +580,29 @@ export const RevealStage: React.FC<RevealStageProps> = ({
         {
           '--reveal-color': stageColor,
           '--reveal-glow': stageGlow,
+          '--pack-best-color': packBestMeta.color,
           '--walkout-team': card.teamColor || stageColor,
           '--walkout-game': gMeta.color,
         } as React.CSSProperties
       }
     >
       <div className="reveal-aura" key={`aura-${pullSeq}-${index}`} />
-      {showFlash && <div key={`flash-${flashKey}`} className={`reveal-flash ${isMythic ? 'is-rainbow' : ''}`} />}
+      <div
+        key={`open-flare-${pullSeq}`}
+        className={`pack-open-flare ${
+          packBestIsRainbow
+            ? 'is-rainbow'
+            : RARITY_ORDER[packBestRarity] >= RARITY_ORDER.SSR
+              ? 'is-gold'
+              : RARITY_ORDER[packBestRarity] >= RARITY_ORDER.SR
+                ? 'is-purple'
+                : RARITY_ORDER[packBestRarity] <= RARITY_ORDER.UC
+                  ? 'is-subtle'
+                  : ''
+        }`}
+        aria-hidden="true"
+      />
+      {showFlash && <div key={`flash-${flashKey}`} className={`reveal-flash ${isRainbowTier ? 'is-rainbow' : ''}`} />}
 
       <ParticleBurst
         triggerKey={burst.key}
@@ -683,7 +708,7 @@ export const RevealStage: React.FC<RevealStageProps> = ({
             /* ========== 卡背感应态（点击触发 Walkout） ========== */
             <button
               type="button"
-              className={`reveal-card-back ${isSSRPlus ? 'is-dramatic' : ''} ${phase === 'fakeout' ? 'is-shifting' : ''}`}
+              className={`reveal-card-back ${isSSRPlus ? 'is-dramatic' : ''} ${stageRainbow ? 'is-rainbow' : ''} ${phase === 'fakeout' ? 'is-shifting' : ''}`}
               onClick={handleTriggerOrSkip}
             >
               <div className="card-back-inner">

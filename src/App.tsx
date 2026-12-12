@@ -23,6 +23,7 @@ import {
   getXpForLevel,
   PACK_META,
   PACK_ORDER,
+  RARITY_ORDER,
   resolvePackVisual,
   standardPackVisual,
   themePackVisual,
@@ -36,9 +37,9 @@ import {
   openPack,
   openThemePack,
   persistSave,
-  pickFeaturedThemesForCycle,
   type ChestReward,
   type PulledCardOutcome,
+  type PullResult,
 } from './game/engine';
 import {
   cacheOwnedCards,
@@ -57,6 +58,7 @@ import type {
   PackVisualSpec,
   PlayerCard,
   PullSummaryClue,
+  Rarity,
   SaveState,
 } from './types';
 
@@ -94,6 +96,17 @@ export const App: React.FC = () => {
   const pullSeqRef = useRef(0);
   const claimSeqRef = useRef(0);
   const openingRef = useRef(false);
+  const preparedPullRef = useRef<{
+    key: PackSelectionKey;
+    baseSave: SaveState;
+    res: PullResult;
+    bestRarity: Rarity;
+  } | null>(null);
+  const preparePromiseRef = useRef<{
+    key: PackSelectionKey;
+    baseSave: SaveState;
+    promise: Promise<Rarity | null>;
+  } | null>(null);
   const toastTimerRef = useRef<number | null>(null);
   const recentTimerRef = useRef<number | null>(null);
 
@@ -176,6 +189,58 @@ export const App: React.FC = () => {
     [],
   );
 
+  const getHighestRarity = (cards: PulledCardOutcome[]): Rarity => {
+    let best: Rarity = 'N';
+    for (const item of cards) {
+      if (RARITY_ORDER[item.card.rarity] > RARITY_ORDER[best]) {
+        best = item.card.rarity;
+      }
+    }
+    return best;
+  };
+
+  /** 在撕包瞬间预演算结果，使撕包光效与该包最稀有卡牌严格一致（同包同存档防撤回刷卡） */
+  const handlePreparePack = useCallback(
+    async (targetKey: PackSelectionKey): Promise<Rarity | null> => {
+      if (!roster || openingRef.current) return null;
+      if (getPackCount(targetKey, save) <= 0) return null;
+
+      const existing = preparedPullRef.current;
+      if (existing && existing.key === targetKey && existing.baseSave === save) {
+        return existing.bestRarity;
+      }
+
+      const inflight = preparePromiseRef.current;
+      if (inflight && inflight.key === targetKey && inflight.baseSave === save) {
+        return inflight.promise;
+      }
+
+      const spec = resolvePackVisual(targetKey, roster.themeById);
+      const baseSave = save;
+      const promise = (
+        spec.kind === 'theme' && spec.themeId
+          ? openThemePack(baseSave, spec.themeId, roster)
+          : openPack(baseSave, spec.packId ?? 'basic', roster)
+      )
+        .then((res) => {
+          if (!res) return null;
+          const bestRarity = getHighestRarity(res.cards);
+          preparedPullRef.current = { key: targetKey, baseSave, res, bestRarity };
+          return bestRarity;
+        })
+        .catch(() => null)
+        .finally(() => {
+          if (preparePromiseRef.current?.promise === promise) {
+            preparePromiseRef.current = null;
+          }
+        });
+
+      preparePromiseRef.current = { key: targetKey, baseSave, promise };
+      return promise;
+    },
+    [roster, save, getPackCount],
+  );
+
   const handleOpenSelectedPack = useCallback(
     async (targetKey?: PackSelectionKey, options?: { skipTearSound?: boolean }) => {
       if (!roster || openingRef.current) return;
@@ -185,14 +250,23 @@ export const App: React.FC = () => {
       const spec = resolvePackVisual(key, roster.themeById);
       openingRef.current = true;
       try {
-        const res =
-          spec.kind === 'theme' && spec.themeId
-            ? await openThemePack(save, spec.themeId, roster)
-            : await openPack(save, spec.packId ?? 'basic', roster);
+        const prepared = preparedPullRef.current;
+        let res: PullResult | null;
+        if (prepared && prepared.key === key && prepared.baseSave === save) {
+          res = prepared.res;
+          preparedPullRef.current = null;
+        } else {
+          preparedPullRef.current = null;
+          res =
+            spec.kind === 'theme' && spec.themeId
+              ? await openThemePack(save, spec.themeId, roster)
+              : await openPack(save, spec.packId ?? 'basic', roster);
+        }
         if (!res) return;
 
+        const bestRarity = getHighestRarity(res.cards);
         if (!options?.skipTearSound) {
-          sound.playTear(Boolean(spec.isGold) || spec.packId === 'ten' || spec.category === 'champion');
+          sound.playTear(RARITY_ORDER[bestRarity] >= RARITY_ORDER.SSR);
         }
         const clue = computePullClue(res.cards, res.nextSave, roster);
         pullSeqRef.current += 1;
@@ -299,24 +373,6 @@ export const App: React.FC = () => {
     },
     [save, roster, triggerPackClaimFX],
   );
-
-  const handleRestockNow = useCallback(() => {
-    if (!roster) return;
-    const currentNow = Date.now();
-    const nextCycle = save.market.cycleId + 1;
-    setSave((prev) => ({
-      ...prev,
-      lastFreeClaimAt: currentNow - FREE_CLAIM_COOLDOWN_MS,
-      market: {
-        cycleId: nextCycle,
-        claimed: { basic: 0, plus: 0, rare: 0, ten: 0, gold: 0 },
-        featuredThemes: pickFeaturedThemesForCycle(nextCycle, roster.themes),
-        claimedThemes: {},
-      },
-    }));
-    setNow(currentNow);
-    pushToast('库存已刷新');
-  }, [roster, save.market.cycleId, pushToast]);
 
   const handleToggleFavorite = useCallback((cardId: number) => {
     setSave((prev) => {
@@ -570,6 +626,7 @@ export const App: React.FC = () => {
                 freeClaimAmount={FREE_CLAIM_BASIC_AMOUNT}
                 modalOpen={anyModalOpen}
                 onSelect={setSelectedPackKey}
+                onPreparePack={handlePreparePack}
                 onOpenPack={(key) => handleOpenSelectedPack(key, { skipTearSound: true })}
                 onClaimFreeBasic={handleClaimFreeBasic}
                 onGoMarket={() => setTab('market')}
@@ -594,7 +651,6 @@ export const App: React.FC = () => {
               onClaimMarketPack={handleClaimMarketPack}
               onClaimThemePack={handleClaimThemePack}
               onGoOpenPack={handleGoOpenPack}
-              onRestockNow={handleRestockNow}
             />
           )}
         </main>
