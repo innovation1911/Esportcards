@@ -186,7 +186,7 @@ const SEED_PLAYERS = [
     countryCode: 'CN', countryName: '中国', role: 'ADC', team: 'RNG', teamShort: 'RNG', teamColor: '#d4a024',
     active: false, debutYear: 2012, earningsUsd: 550000, majorTitles: 1, sTierTitles: 4,
     signatureHonor: '英雄联盟名人堂第二位入选者 · 2018 MSI 冠军 & FMVP · 亚运金牌',
-    bio: '以一己之力拉高全球下路对线标准的“狂小狗”，2025 荣耀入选英雄联盟官方名人堂。',
+    bio: '以一己之力拉高全球下路对线标准的传奇射手，2025 荣耀入选英雄联盟官方名人堂。',
     traits: [{ label: '官方名人堂', tone: 'gold' }, { label: 'CN 荣光', tone: 'crimson' }, { label: '下路图腾', tone: 'gold' }],
     stats: { trophy: 85, peak: 96, skill: 97, intl: 90, dominance: 92, fame: 99 },
   },
