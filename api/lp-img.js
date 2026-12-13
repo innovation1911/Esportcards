@@ -1,60 +1,48 @@
-const ALLOWED_WIKIS = new Set([
-  'counterstrike',
-  'leagueoflegends',
-  'dota2',
-  'valorant',
-  'starcraft2',
-  'starcraft',
-  'warcraft',
-  'pubg',
-  'apexlegends',
-  'overwatch',
-  'fighters',
-]);
+import {
+  CACHE_BAD,
+  CACHE_ERROR,
+  CACHE_MISS,
+  CACHE_OK,
+  fetchLpImage,
+  validateLpRequest,
+} from '../shared/lp-proxy-core.js';
 
-const LP_UA = 'EsportsCardsImageProxy/1.0 (non-commercial fan card viewer; contact: vercel-edge)';
+function sendText(res, status, text, cacheControl) {
+  res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Cache-Control', cacheControl);
+  res.status(status).send(text);
+}
 
 export default async function handler(req, res) {
-  const wiki = String(req.query?.wiki || '').trim().toLowerCase();
-  const file = String(req.query?.file || '').trim();
-  if (!ALLOWED_WIKIS.has(wiki) || !file || file.length > 240) {
-    res.status(400).send('Bad Request');
+  if (req.method !== 'GET' && req.method !== 'HEAD') {
+    res.setHeader('Allow', 'GET, HEAD');
+    sendText(res, 405, 'Method Not Allowed', 'no-store');
+    return;
+  }
+
+  const params = validateLpRequest(req.query?.wiki, req.query?.file);
+  if (!params) {
+    sendText(res, 400, 'Bad Request', CACHE_BAD);
     return;
   }
 
   try {
-    const apiUrl =
-      `https://liquipedia.net/${wiki}/api.php?action=query&format=json&redirects=1` +
-      `&prop=imageinfo&iiprop=url&iiurlwidth=460&titles=${encodeURIComponent(`File:${file}`)}`;
-    const infoRes = await fetch(apiUrl, {
-      headers: { 'User-Agent': LP_UA, 'Accept-Encoding': 'gzip' },
-      signal: AbortSignal.timeout(12000),
-    });
-    if (!infoRes.ok) {
-      res.status(404).send('Not Found');
+    const result = await fetchLpImage(params.wiki, params.file);
+    if (result.status !== 200 || !result.body) {
+      sendText(
+        res,
+        result.status,
+        result.status === 404 ? 'Not Found' : 'Upstream Error',
+        result.status === 404 ? CACHE_MISS : CACHE_ERROR,
+      );
       return;
     }
-    const json = await infoRes.json();
-    const page = Object.values(json.query?.pages || {})[0];
-    const imgUrl = page?.imageinfo?.[0]?.thumburl || page?.imageinfo?.[0]?.url;
-    if (!imgUrl) {
-      res.status(404).send('Not Found');
-      return;
-    }
-
-    const imgRes = await fetch(imgUrl, {
-      headers: { 'User-Agent': LP_UA },
-      signal: AbortSignal.timeout(15000),
-    });
-    if (!imgRes.ok) {
-      res.status(404).send('Not Found');
-      return;
-    }
-    const buf = Buffer.from(await imgRes.arrayBuffer());
-    res.setHeader('Content-Type', imgRes.headers.get('content-type') || 'image/jpeg');
-    res.setHeader('Cache-Control', 'public, s-maxage=2592000, max-age=2592000, stale-while-revalidate=86400');
-    res.status(200).send(buf);
+    res.setHeader('Content-Type', result.contentType);
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Cache-Control', CACHE_OK);
+    res.status(200).send(Buffer.from(result.body));
   } catch {
-    res.status(502).send('Proxy Error');
+    sendText(res, 502, 'Proxy Error', CACHE_ERROR);
   }
 }
