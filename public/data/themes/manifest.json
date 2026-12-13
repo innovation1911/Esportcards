@@ -56,7 +56,7 @@
       "accentFrom": "#dc2626",
       "accentTo": "#3a0a0e",
       "foilHighlight": "#fca5a5",
-      "poolSize": 1289,
+      "poolSize": 1314,
       "file": "pool_game_dota2.json"
     },
     {
@@ -235,7 +235,7 @@
       "accentTo": "#450a0a",
       "foilHighlight": "#fde047",
       "countryCode": "CN",
-      "poolSize": 1729,
+      "poolSize": 1753,
       "file": "pool_country_cn.json"
     },
     {
@@ -876,7 +876,7 @@
       "accentFrom": "#e2e8f0",
       "accentTo": "#363843",
       "foilHighlight": "#fef08a",
-      "poolSize": 64,
+      "poolSize": 68,
       "file": "pool_club_invictus_gaming.json"
     },
     {
@@ -892,7 +892,7 @@
       "accentFrom": "#ef4444",
       "accentTo": "#391013",
       "foilHighlight": "#fef08a",
-      "poolSize": 39,
+      "poolSize": 51,
       "file": "pool_club_lgd_gaming.json"
     },
     {
@@ -972,7 +972,7 @@
       "accentFrom": "#ef4444",
       "accentTo": "#380b10",
       "foilHighlight": "#fecaca",
-      "poolSize": 10043,
+      "poolSize": 10058,
       "file": "pool_role_entry.json"
     },
     {
@@ -988,7 +988,7 @@
       "accentFrom": "#10b981",
       "accentTo": "#082b20",
       "foilHighlight": "#a7f3d0",
-      "poolSize": 3325,
+      "poolSize": 3335,
       "file": "pool_role_support.json"
     },
     {
@@ -1036,7 +1036,7 @@
       "accentFrom": "#b45309",
       "accentTo": "#281506",
       "foilHighlight": "#fde68a",
-      "poolSize": 6095,
+      "poolSize": 6120,
       "file": "pool_status_retired.json"
     }
   ]
